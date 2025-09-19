@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roster App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #0ea5e9, #0369a1);
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+    th, td {
+      border-bottom: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+      color: #000; /* table text black for readability */
+      background: rgba(255,255,255,0.8);
+    }
+    th {
+      background: #0ea5e9;
+      color: #fff;
+      position: sticky;
+      top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Roster Data</h1>
+    <table id="rosterTable"></table>
+  </div>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyUdfGdQgFkQNvq9a_B-IS8JrAcyIn2-RzwsyOzeGY7qK2ViN3kQGodFLsXWMzvvIfe_w/exec"; // Replace with Apps Script web app link
+
+    async function loadData() {
+      try {
+        const res = await fetch(GAS_URL);
+        const data = await res.json();
+
+        if (!data || data.length === 0) {
+          document.getElementById("rosterTable").innerHTML = "<tr><td>No data found</td></tr>";
+          return;
+        }
+
+        // Build table
+        let table = "<tr>";
+        Object.keys(data[0]).forEach(h => table += `<th>${h}</th>`);
+        table += "</tr>";
+
+        data.forEach(row => {
+          table += "<tr>";
+          Object.values(row).forEach(val => table += `<td>${val}</td>`);
+          table += "</tr>";
+        });
+
+        document.getElementById("rosterTable").innerHTML = table;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("rosterTable").innerHTML = "<tr><td>Error loading data</td></tr>";
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
